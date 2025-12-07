@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PPM Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    body {
+      background: #f5f5f5;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .ppm-wrapper {
+      max-width: 320px;
+      width: 100%;
+    }
+    .ppm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid #9eb6ce;
+    }
+    .ppm-table th,
+    .ppm-table td {
+      border: 1px solid #9eb6ce;
+      padding: 4px 6px;
+    }
+    .ppm-title {
+      background: #c5d9f1;
+      font-weight: bold;
+      text-align: center;
+      font-size: 15px;
+    }
+    .section-header {
+      background: #d9d9d9;
+      font-weight: bold;
+      text-align: center;
+    }
+    .label {
+      background: #f2f2f2;
+      width: 55%;
+    }
+    .value-cell {
+      width: 45%;
+      text-align: right;
+      font-weight: bold;
+    }
+    .output-cell {
+      text-align: right;
+    }
+    input.cal-input {
+      width: 100%;
+      border: none;
+      text-align: right;
+      font-size: 13px;
+      padding: 2px 0;
+    }
+    input.cal-input:focus {
+      outline: none;
+    }
+    .button-row td {
+      border: none;
+      padding-top: 6px;
+      text-align: center;
+    }
+    button {
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="ppm-wrapper">
+    <table class="ppm-table">
+      <tr>
+        <th class="ppm-title" colspan="2">PPM Calculator</th>
+      </tr>
+      <tr>
+        <td class="label">Distance</td>
+        <td class="value-cell">
+          <input class="cal-input" id="distance" type="number" step="0.000001" value="300">
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" style="border-left:none;border-right:none;border-bottom:none;height:4px;"></td>
+      </tr>
+      <tr>
+        <td class="label">Temp (&deg;F)</td>
+        <td class="value-cell">
+          <input class="cal-input" id="tempF" type="number" step="0.1" value="50">
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Pressure (inHg)</td>
+        <td class="value-cell">
+          <input class="cal-input" id="pressure" type="number" step="0.01" value="30.01">
+        </td>
+      </tr>
+      <tr>
+        <td class="label">Humidity (%)</td>
+        <td class="value-cell">
+          <input class="cal-input" id="humidity" type="number" step="0.1" value="50">
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2" style="border-left:none;border-right:none;border-bottom:none;height:4px;"></td>
+      </tr>
+      <tr>
+        <td class="section-header" colspan="2">PPM Components</td>
+      </tr>
+      <tr>
+        <td class="label">Temperature PPM</td>
+        <td class="output-cell" id="tempPPM">-10</td>
+      </tr>
+      <tr>
+        <td class="label">Pressure PPM</td>
+        <td class="output-cell" id="pressPPM">0.9766917</td>
+      </tr>
+      <tr>
+        <td class="label">Humidity PPM</td>
+        <td class="output-cell" id="humPPM">-0.5</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="border-left:none;border-right:none;border-bottom:none;height:4px;"></td>
+      </tr>
+      <tr>
+        <td class="label">Total PPM</td>
+        <td class="output-cell" id="totalPPM">-9.5233083</td>
+      </tr>
+      <tr>
+        <td class="label">Scale Factor</td>
+        <td class="output-cell" id="scaleFactor">0.999990477</td>
+      </tr>
+      <tr>
+        <td class="label">Corrected Distance</td>
+        <td class="output-cell" id="corrDistance">299.997143</td>
+      </tr>
+      <tr class="button-row">
+        <td colspan="2">
+          <button type="button" onclick="calculatePPM()">Update</button>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    var T_REF = 68.0;
+    var P_REF = 29.92;
+    var H_REF = 60.0;
+
+    var TEMP_COEF = 0.5555555556;
+    var PRESS_COEF = 10.85213;
+    var HUM_COEF = 0.05;
+
+    function roundTo(value, decimals) {
+      var p = Math.pow(10, decimals);
+      return Math.round(value * p) / p;
+    }
+
+    function calculatePPM() {
+      var dist = parseFloat(document.getElementById("distance").value || "0");
+      var T = parseFloat(document.getElementById("tempF").value || "0");
+      var P = parseFloat(document.getElementById("pressure").value || "0");
+      var H = parseFloat(document.getElementById("humidity").value || "0");
+
+      var tempPPM = (T - T_REF) * TEMP_COEF;
+      var pressPPM = (P - P_REF) * PRESS_COEF;
+      var humPPM = (H - H_REF) * HUM_COEF;
+
+      var totalPPM = tempPPM + pressPPM + humPPM;
+      var scale = 1 + totalPPM / 1000000.0;
+      var corrDist = dist * scale;
+
+      document.getElementById("tempPPM").innerHTML = roundTo(tempPPM, 6);
+      document.getElementById("pressPPM").innerHTML = roundTo(pressPPM, 7);
+      document.getElementById("humPPM").innerHTML = roundTo(humPPM, 6);
+      document.getElementById("totalPPM").innerHTML = roundTo(totalPPM, 7);
+      document.getElementById("scaleFactor").innerHTML = roundTo(scale, 9);
+      document.getElementById("corrDistance").innerHTML = roundTo(corrDist, 6);
+    }
+
+    window.onload = calculatePPM;
+  </script>
+</body>
+</html>
